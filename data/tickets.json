@@ -1,0 +1,6 @@
+[
+  { "resi": "CF1009", "category": "damaged-item", "priority": "HIGH", "summary": "Customer reports the item arrived broken." },
+  { "resi": "CF1010", "category": "wrong-address", "priority": "NORMAL", "summary": "Customer wants to change the delivery address." },
+  { "resi": "CF1001", "category": "invoice-request", "priority": "LOW", "summary": "Customer asks for a copy of the shipping invoice." },
+  { "resi": "CF1012", "category": "pickup-question", "priority": "NORMAL", "summary": "Seller asks when the parcel will leave the agent." }
+]

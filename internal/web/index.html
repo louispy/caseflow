@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caseflow</title>
+<script>
+  // Apply the saved theme before the page paints, so there is no white flash.
+  (function () {
+    const saved = localStorage.getItem("caseflow-theme");
+    const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    if (dark) document.documentElement.dataset.theme = "dark";
+  })();
+</script>
+<style>
+  /* Sized for a projector: everything is in rem, and the base size grows with the screen. */
+  :root {
+    --bg: #f3f5f8; --panel: #fff; --line: #dde1e6; --text: #151b23; --muted: #5b6672;
+    --accent: #2f5bd3; --high: #b42318; --high-bg: #fde8e6; --normal: #7a4f00; --normal-bg: #fff1d1;
+    --low: #2f6b3d; --low-bg: #e3f2e6; --flag: #7d32ab; --flag-bg: #f2e6fa;
+    --th-bg: #f8f9fb; --tkt-bg: #e7edfb; --inv-bg: #151b23; --inv-fg: #fff;
+    font-size: clamp(16px, 1.05vw, 24px);
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1318; --panel: #171c23; --line: #2a313b; --text: #e6e9ee; --muted: #9aa4b1;
+    --accent: #5b86f0; --high: #ff8a80; --high-bg: #3d1d1b; --normal: #f2c063; --normal-bg: #3a2c0f;
+    --low: #7fd18f; --low-bg: #16301d; --flag: #d4a5f5; --flag-bg: #2e1f3d;
+    --th-bg: #1c222a; --tkt-bg: #1d2a47; --inv-bg: #e6e9ee; --inv-fg: #0f1318;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 1rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; align-items: center; gap: 1.2rem; padding: 1rem 2rem; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 1.8rem; }
+  header .sub { color: var(--muted); font-size: 1.1rem; }
+  header .spacer { flex: 1; }
+  button { font: inherit; cursor: pointer; border-radius: .4rem; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: .4rem .9rem; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; padding: .6rem 1.4rem; font-size: 1.1rem; }
+  #reset, #theme { padding: .6rem 1.2rem; font-size: 1.1rem; }
+  button:disabled { opacity: .5; cursor: default; }
+  main { padding: 1.5rem 2rem; display: grid; gap: 1.5rem; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-radius: .6rem; padding: 1rem 1.3rem; }
+  .tile .n { font-size: 2.8rem; font-weight: 700; line-height: 1.1; }
+  .tile .l { color: var(--muted); font-size: 1.05rem; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+  section h2 { margin: 0; font-size: 1.35rem; padding: .8rem 1.2rem; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 1rem; }
+  section h2 .hint { font-weight: 400; color: var(--muted); font-size: .95rem; }
+  .tabs { margin-left: auto; display: flex; gap: .3rem; }
+  .tabs button { padding: .25rem .8rem; font-size: 1rem; font-weight: 600; }
+  .tabs button.on { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .65rem 1.2rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; background: var(--th-bg); }
+  tr:last-child td { border-bottom: none; }
+  td.mono { white-space: nowrap; }
+  td.summary { max-width: 24rem; white-space: normal; overflow-wrap: anywhere; }
+  td.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95rem; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .chip { display: inline-block; font-size: .85rem; font-weight: 700; padding: .1rem .6rem; border-radius: 999px; white-space: nowrap; }
+  .HIGH { color: var(--high); background: var(--high-bg); }
+  .NORMAL { color: var(--normal); background: var(--normal-bg); }
+  .LOW { color: var(--low); background: var(--low-bg); }
+  .flag { color: var(--flag); background: var(--flag-bg); margin-right: .3rem; }
+  .tkt { color: var(--accent); background: var(--tkt-bg); margin-right: .3rem; }
+  .muted { color: var(--muted); }
+  .late { color: var(--high); font-weight: 700; }
+  .sla-len { color: var(--muted); font-size: .9rem; }
+  .empty { padding: 1.3rem 1.2rem; color: var(--muted); }
+  #toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--inv-bg); color: var(--inv-fg); padding: .8rem 1.3rem; border-radius: .6rem; font-size: 1.1rem; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Caseflow</h1>
+  <span class="sub">Customer-service tickets for parcels</span>
+  <span class="spacer"></span>
+  <button id="theme"></button>
+  <button id="reset">Reset data</button>
+  <button class="primary" id="run">Find problem parcels</button>
+</header>
+
+<main>
+  <div class="tiles">
+    <div class="tile"><div class="n" id="t-open">–</div><div class="l">Open tickets</div></div>
+    <div class="tile"><div class="n" id="t-overdue">–</div><div class="l">Open and past SLA</div></div>
+    <div class="tile"><div class="n" id="t-auto">–</div><div class="l">Opened by alerts</div></div>
+    <div class="tile"><div class="n" id="t-quiet">–</div><div class="l">Parcels with no scan for 24h+</div></div>
+  </div>
+
+  <section>
+    <h2>Tickets
+      <div class="tabs" id="tabs">
+        <button data-status="OPEN" class="on">Open</button>
+        <button data-status="RESOLVED">Resolved</button>
+        <button data-status="">All</button>
+      </div>
+    </h2>
+    <div id="tickets"></div>
+  </section>
+
+  <section>
+    <h2>Parcels <span class="hint">Read-only feed from tracking. Flags show what the data looks like, not what Caseflow does about it.</span></h2>
+    <div id="parcels"></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+const HOUR = 3600 * 1000;
+let statusFilter = "OPEN";
+
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hours = ms => (ms / HOUR).toFixed(1) + "h";
+const idr = n => n ? "Rp " + n.toLocaleString("id-ID") : "–";
+const when = iso => new Date(iso).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+
+async function api(method, path) {
+  const res = await fetch(path, { method });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.message || res.statusText);
+  return body;
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+function lastScan(p) {
+  return (p.scans || []).reduce((a, b) => (!a || new Date(b.scanned_at) > new Date(a.scanned_at)) ? b : a, null);
+}
+
+function renderTickets(list) {
+  const now = Date.now();
+  if (!list.length) return `<div class="empty">No tickets here.</div>`;
+  return `<table><thead><tr>
+      <th>ID</th><th>Resi</th><th>Category</th><th>Priority</th><th>SLA</th><th>Source</th><th>Summary</th>
+      <th>Opened</th><th></th></tr></thead><tbody>` +
+    list.map(t => {
+      const created = new Date(t.created_at), due = new Date(t.due_at);
+      const slaLen = Math.round((due - created) / HOUR) + "h";
+      let sla;
+      if (t.status === "RESOLVED") sla = `<span class="muted">–</span>`;
+      else if (due < now) sla = `<span class="late" title="Late by ${hours(now - due)}">${slaLen} <span class="chip HIGH">late</span></span>`;
+      else sla = `<span title="Due in ${hours(due - now)}">${slaLen}</span>`;
+      return `<tr>
+        <td class="mono">${esc(t.id)}</td>
+        <td class="mono">${esc(t.resi)}</td>
+        <td>${esc(t.category)}</td>
+        <td><span class="chip ${esc(t.priority)}">${esc(t.priority)}</span></td>
+        <td>${sla}</td>
+        <td>${esc(t.source)}</td>
+        <td class="summary">${esc(t.summary)}</td>
+        <td class="muted">${when(t.created_at)}</td>
+        <td>${t.status === "OPEN" ? `<button data-resolve="${esc(t.id)}">Resolve</button>` : ""}</td>
+      </tr>`;
+    }).join("") + `</tbody></table>`;
+}
+
+function parcelFlags(p, now) {
+  const last = lastScan(p), flags = [];
+  const final = last && (last.status === "DELIVERED" || last.status === "RETURNED");
+  if (last && !final && now - new Date(last.scanned_at) > 24 * HOUR) flags.push("no scan 24h+");
+  if (last && last.status === "DELIVERED" && p.cod_amount_idr > 0 && p.cod_collected_idr !== p.cod_amount_idr) flags.push("COD mismatch");
+  const failed = (p.scans || []).filter(s => s.status === "DELIVERY_FAILED").length;
+  if (failed >= 2 && !final) flags.push(`failed ${failed}x`);
+  return flags;
+}
+
+function renderParcels(list, tickets) {
+  const openByResi = {};
+  tickets.filter(t => t.status === "OPEN").forEach(t => (openByResi[t.resi] ||= []).push(t));
+  const now = Date.now();
+  return `<table><thead><tr>
+      <th>Resi</th><th>Status</th><th>Last scan</th><th class="num">Since last scan</th>
+      <th class="num">COD expected</th><th class="num">COD collected</th><th>Flags</th><th>Open tickets</th></tr></thead><tbody>` +
+    list.map(p => {
+      const last = lastScan(p);
+      const since = last ? hours(now - new Date(last.scanned_at)) : "–";
+      return `<tr>
+        <td class="mono">${esc(p.resi)}</td>
+        <td>${esc(last ? last.status : "–")}</td>
+        <td>${esc(last ? last.location : "–")}</td>
+        <td class="num">${since}</td>
+        <td class="num">${idr(p.cod_amount_idr)}</td>
+        <td class="num">${idr(p.cod_collected_idr)}</td>
+        <td>${parcelFlags(p, now).map(f => `<span class="chip flag">${esc(f)}</span>`).join("")}</td>
+        <td>${(openByResi[p.resi] || []).map(t => `<span class="chip tkt" title="${esc(t.id)}">${esc(t.category)}</span>`).join("") || `<span class="muted">–</span>`}</td>
+      </tr>`;
+    }).join("") + `</tbody></table>`;
+}
+
+async function refresh() {
+  try {
+    const [all, shown, parcels] = await Promise.all([
+      api("GET", "/tickets"),
+      api("GET", "/tickets" + (statusFilter ? "?status=" + statusFilter : "")),
+      api("GET", "/parcels"),
+    ]);
+    const now = Date.now();
+    const open = all.filter(t => t.status === "OPEN");
+    document.getElementById("t-open").textContent = open.length;
+    document.getElementById("t-overdue").textContent = open.filter(t => new Date(t.due_at) < now).length;
+    document.getElementById("t-auto").textContent = all.filter(t => t.source === "auto").length;
+    document.getElementById("t-quiet").textContent = parcels.filter(p => parcelFlags(p, now).includes("no scan 24h+")).length;
+    document.getElementById("tickets").innerHTML = renderTickets(shown);
+    document.getElementById("parcels").innerHTML = renderParcels(parcels, all);
+  } catch (e) {
+    toast("Could not load data: " + e.message);
+  }
+}
+
+document.getElementById("tabs").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  statusFilter = b.dataset.status;
+  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
+  refresh();
+});
+
+document.getElementById("tickets").addEventListener("click", async e => {
+  const id = e.target.dataset.resolve;
+  if (!id) return;
+  try { await api("POST", `/tickets/${id}/resolve`); toast(`${id} resolved`); }
+  catch (err) { toast(err.message); }
+  refresh();
+});
+
+const themeBtn = document.getElementById("theme");
+function showThemeLabel() {
+  themeBtn.textContent = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+}
+themeBtn.addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  if (dark) document.documentElement.dataset.theme = "dark";
+  else delete document.documentElement.dataset.theme;
+  localStorage.setItem("caseflow-theme", dark ? "dark" : "light");
+  showThemeLabel();
+});
+showThemeLabel();
+
+document.getElementById("reset").addEventListener("click", async e => {
+  e.target.disabled = true;
+  try { await api("POST", "/reset"); toast("Data reset to the start."); }
+  catch (err) { toast(err.message); }
+  e.target.disabled = false;
+  refresh();
+});
+
+document.getElementById("run").addEventListener("click", async e => {
+  e.target.disabled = true;
+  try {
+    const res = await api("POST", "/alerts/run");
+    const n = res.opened.length;
+    toast(`Checked ${res.parcels_checked} parcels. ` + (n ? `Opened ${n} new ticket${n > 1 ? "s" : ""}.` : "Nothing new."));
+  } catch (err) { toast(err.message); }
+  e.target.disabled = false;
+  refresh();
+});
+
+refresh();
+setInterval(refresh, 15000);
+</script>
+</body>
+</html>

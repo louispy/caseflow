@@ -1,0 +1,110 @@
+[
+  {
+    "resi": "CF1001", "weight_kg": 1.2, "cod_amount_idr": 0, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 01", "phone": "0800-0000-0001", "address": "1 Sample Street, Jakarta" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Kemang", "hours_ago": 50 },
+      { "status": "AT_HUB", "location": "Hub Jakarta South", "hours_ago": 44 },
+      { "status": "OUT_FOR_DELIVERY", "location": "Hub Jakarta South", "hours_ago": 30 },
+      { "status": "DELIVERED", "location": "Jakarta South", "hours_ago": 27 }
+    ]
+  },
+  {
+    "resi": "CF1002", "weight_kg": 3.0, "cod_amount_idr": 0, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 02", "phone": "0800-0000-0002", "address": "2 Sample Street, Bekasi" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Tebet", "hours_ago": 40 },
+      { "status": "AT_HUB", "location": "Hub Jakarta East", "hours_ago": 30 }
+    ]
+  },
+  {
+    "resi": "CF1003", "weight_kg": 0.8, "cod_amount_idr": 0, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 03", "phone": "0800-0000-0003", "address": "3 Sample Street, Depok" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Cibubur", "hours_ago": 28 },
+      { "status": "AT_HUB", "location": "Hub Depok", "hours_ago": 23.5 }
+    ]
+  },
+  {
+    "resi": "CF1004", "weight_kg": 5.5, "cod_amount_idr": 0, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 04", "phone": "0800-0000-0004", "address": "4 Sample Street, Bandung" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Cikini", "hours_ago": 36 },
+      { "status": "AT_HUB", "location": "Hub Jakarta Central", "hours_ago": 33 },
+      { "status": "IN_TRANSIT", "location": "Line haul Jakarta to Bandung", "hours_ago": 26 }
+    ]
+  },
+  {
+    "resi": "CF1005", "weight_kg": 2.0, "cod_amount_idr": 120000, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 05", "phone": "0800-0000-0005", "address": "5 Sample Street, Tangerang" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Serpong", "hours_ago": 60 },
+      { "status": "AT_HUB", "location": "Hub Tangerang", "hours_ago": 52 },
+      { "status": "OUT_FOR_DELIVERY", "location": "Hub Tangerang", "hours_ago": 30 },
+      { "status": "DELIVERY_FAILED", "location": "Tangerang", "hours_ago": 28 },
+      { "status": "OUT_FOR_DELIVERY", "location": "Hub Tangerang", "hours_ago": 7 },
+      { "status": "DELIVERY_FAILED", "location": "Tangerang", "hours_ago": 5 }
+    ]
+  },
+  {
+    "resi": "CF1006", "weight_kg": 1.0, "cod_amount_idr": 0, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 06", "phone": "0800-0000-0006", "address": "6 Sample Street, Bogor" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Bogor", "hours_ago": 90 },
+      { "status": "DELIVERY_FAILED", "location": "Bogor", "hours_ago": 70 },
+      { "status": "DELIVERY_FAILED", "location": "Bogor", "hours_ago": 46 },
+      { "status": "DELIVERY_FAILED", "location": "Bogor", "hours_ago": 20 }
+    ]
+  },
+  {
+    "resi": "CF1007", "weight_kg": 4.2, "cod_amount_idr": 0, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 07", "phone": "0800-0000-0007", "address": "7 Sample Street, Surabaya" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Rungkut", "hours_ago": 140 },
+      { "status": "DELIVERY_FAILED", "location": "Surabaya", "hours_ago": 110 },
+      { "status": "RETURNED", "location": "Agent Rungkut", "hours_ago": 80 }
+    ]
+  },
+  {
+    "resi": "CF1008", "weight_kg": 1.7, "cod_amount_idr": 250000, "cod_collected_idr": 200000,
+    "recipient": { "name": "Example Recipient 08", "phone": "0800-0000-0008", "address": "8 Sample Street, Semarang" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Semarang", "hours_ago": 40 },
+      { "status": "OUT_FOR_DELIVERY", "location": "Hub Semarang", "hours_ago": 12 },
+      { "status": "DELIVERED", "location": "Semarang", "hours_ago": 9 }
+    ]
+  },
+  {
+    "resi": "CF1009", "weight_kg": 0.5, "cod_amount_idr": 150000, "cod_collected_idr": 150000,
+    "recipient": { "name": "Example Recipient 09", "phone": "0800-0000-0009", "address": "9 Sample Street, Yogyakarta" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Sleman", "hours_ago": 30 },
+      { "status": "OUT_FOR_DELIVERY", "location": "Hub Yogyakarta", "hours_ago": 8 },
+      { "status": "DELIVERED", "location": "Yogyakarta", "hours_ago": 6 }
+    ]
+  },
+  {
+    "resi": "CF1010", "weight_kg": 2.4, "cod_amount_idr": 0, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 10", "phone": "0800-0000-0010", "address": "10 Sample Street, Jakarta" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Kelapa Gading", "hours_ago": 20 },
+      { "status": "AT_HUB", "location": "Hub Jakarta North", "hours_ago": 14 },
+      { "status": "OUT_FOR_DELIVERY", "location": "Hub Jakarta North", "hours_ago": 3 }
+    ]
+  },
+  {
+    "resi": "CF1011", "weight_kg": 8.0, "cod_amount_idr": 0, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 11", "phone": "0800-0000-0011", "address": "11 Sample Street, Medan" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Medan", "hours_ago": 100 },
+      { "status": "AT_HUB", "location": "Hub Medan", "hours_ago": 80 }
+    ]
+  },
+  {
+    "resi": "CF1012", "weight_kg": 0.3, "cod_amount_idr": 75000, "cod_collected_idr": 0,
+    "recipient": { "name": "Example Recipient 12", "phone": "0800-0000-0012", "address": "12 Sample Street, Bekasi" },
+    "scans": [
+      { "status": "PICKED_UP", "location": "Agent Bekasi", "hours_ago": 1 }
+    ]
+  }
+]
